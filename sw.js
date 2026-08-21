@@ -6,7 +6,7 @@
  * CACHE_NAME의 버전 숫자(v1, v2...)를 올리면 다음 접속 때 새 파일로 교체된다.
  */
 
-const CACHE_NAME = "opic-coach-v1";
+const CACHE_NAME = "opic-coach-v2";
 
 const CORE_ASSETS = [
   "./",
@@ -17,6 +17,7 @@ const CORE_ASSETS = [
   "./js/storage.js",
   "./js/seed-data.js",
   "./js/sentences.js",
+  "./js/real-sentences-data.js",
   "./js/srs.js",
   "./js/quiz.js",
   "./js/tts.js",

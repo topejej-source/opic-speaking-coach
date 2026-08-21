@@ -51,6 +51,7 @@ const App = (() => {
   function init() {
     seedInitialDataIfEmpty();
     seedOpicQuestionsIfEmpty();
+    applyRealSentencesIfNeeded();
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
