@@ -58,6 +58,16 @@ const GrowthStats = (() => {
       .slice(0, limit || 5);
   }
 
+  // 날짜별 활동 횟수 맵 (달력 화면에서 씀). { "YYYY-MM-DD": 횟수 }
+  function getActivityCountsByDate() {
+    const counts = {};
+    ActivityStore.getAll().forEach((e) => {
+      const date = e.createdAt.slice(0, 10);
+      counts[date] = (counts[date] || 0) + 1;
+    });
+    return counts;
+  }
+
   function getOpicProgressSummary() {
     const questions = OpicQuestionStore.getAll();
     const progressMap = OpicProgressStore.getAll();
@@ -76,6 +86,7 @@ const GrowthStats = (() => {
     countTotalReviews,
     countSpeakingEvents,
     computeStreakDays,
+    getActivityCountsByDate,
     getMistakeCategoryCounts,
     getTopMistakeSentences,
     getOpicProgressSummary

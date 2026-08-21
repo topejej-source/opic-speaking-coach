@@ -1,8 +1,11 @@
 /*
- * "나의 성장" 화면. 다른 화면들에서 쌓인 기록을 모아 숫자와 막대그래프로 보여주기만 한다.
+ * "나의 성장" 화면. 다른 화면들에서 쌓인 기록을 모아 숫자/막대그래프/달력으로 보여주기만 한다.
  */
 
 const UIGrowth = (() => {
+  let calYear = null;
+  let calMonth = null; // 0(1월) ~ 11(12월)
+
   function render() {
     const container = document.getElementById("tab-growth");
 
@@ -15,6 +18,12 @@ const UIGrowth = (() => {
     const opicSummary = GrowthStats.getOpicProgressSummary();
 
     const maxMistake = Math.max(1, ...Object.values(mistakeCounts));
+
+    if (calYear === null) {
+      const now = new Date();
+      calYear = now.getFullYear();
+      calMonth = now.getMonth();
+    }
 
     container.innerHTML = `
       <div class="growth-grid">
@@ -34,6 +43,10 @@ const UIGrowth = (() => {
           <div class="growth-tile-value">🎙️ ${speaking}회</div>
           <div class="growth-tile-label">말하기(녹음) 횟수</div>
         </div>
+      </div>
+
+      <div class="card">
+        ${renderCalendar(calYear, calMonth)}
       </div>
 
       <div class="card">
@@ -91,6 +104,65 @@ const UIGrowth = (() => {
         }
       </div>
     `;
+
+    bindCalendarEvents();
+  }
+
+  function renderCalendar(year, month) {
+    const counts = GrowthStats.getActivityCountsByDate();
+    const todayStr = ReviewStore.todayStr();
+
+    const firstWeekday = new Date(year, month, 1).getDay(); // 0(일) ~ 6(토)
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    let cells = "";
+    for (let i = 0; i < firstWeekday; i++) {
+      cells += `<div class="cal-cell cal-empty"></div>`;
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      const count = counts[dateStr] || 0;
+      const level = count === 0 ? 0 : count <= 2 ? 1 : count <= 5 ? 2 : 3;
+      const isToday = dateStr === todayStr;
+      cells += `<div class="cal-cell level-${level} ${isToday ? "cal-today" : ""}" title="${dateStr}${count ? " · " + count + "회" : ""}">${d}</div>`;
+    }
+
+    return `
+      <div class="calendar-header">
+        <button class="day-nav-btn" id="cal-prev-month">‹</button>
+        <h2>${year}년 ${month + 1}월</h2>
+        <button class="day-nav-btn" id="cal-next-month">›</button>
+      </div>
+      <div class="calendar-weekdays">
+        <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+      </div>
+      <div class="calendar-grid">${cells}</div>
+      <div class="calendar-legend">
+        <span class="legend-dot level-0"></span>안 함
+        <span class="legend-dot level-1"></span>조금
+        <span class="legend-dot level-2"></span>보통
+        <span class="legend-dot level-3"></span>많이
+      </div>
+    `;
+  }
+
+  function bindCalendarEvents() {
+    document.getElementById("cal-prev-month")?.addEventListener("click", () => {
+      calMonth -= 1;
+      if (calMonth < 0) {
+        calMonth = 11;
+        calYear -= 1;
+      }
+      render();
+    });
+    document.getElementById("cal-next-month")?.addEventListener("click", () => {
+      calMonth += 1;
+      if (calMonth > 11) {
+        calMonth = 0;
+        calYear += 1;
+      }
+      render();
+    });
   }
 
   return { render };
