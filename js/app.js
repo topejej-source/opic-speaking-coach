@@ -13,6 +13,7 @@ const App = (() => {
     if (tabName === "today") UIToday.render();
     if (tabName === "library") UILibrary.render();
     if (tabName === "pronunciation") UIPronunciation.render();
+    if (tabName === "expansion") UIExpansion.render();
     if (tabName === "review") {
       UIReview.startSession();
       UIReview.render();

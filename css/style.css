@@ -358,6 +358,45 @@ main {
 }
 .note-text { flex: 1; color: var(--color-text-muted); }
 
+/* ---------- 문장 확장 ---------- */
+
+.hint-box {
+  background: #f1f3fd;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+.hint-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hint-word {
+  font-weight: 700;
+  color: var(--color-primary-dark);
+  font-size: 1rem;
+}
+.hint-ko {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+  flex: 1;
+}
+.hint-example {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.tip-box {
+  margin-top: 14px;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+  background: #f7f7fa;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
 /* ---------- OPIc 말하기 ---------- */
 
 .subnav {

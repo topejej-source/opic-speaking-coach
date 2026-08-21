@@ -6,7 +6,7 @@
  * CACHE_NAME의 버전 숫자(v1, v2...)를 올리면 다음 접속 때 새 파일로 교체된다.
  */
 
-const CACHE_NAME = "opic-coach-v2";
+const CACHE_NAME = "opic-coach-v3";
 
 const CORE_ASSETS = [
   "./",
@@ -24,6 +24,8 @@ const CORE_ASSETS = [
   "./js/audio-db.js",
   "./js/recorder.js",
   "./js/pronunciation-notes.js",
+  "./js/expansion-data.js",
+  "./js/expansion-store.js",
   "./js/opic-data.js",
   "./js/opic-progress.js",
   "./js/opic-answers.js",
@@ -34,6 +36,7 @@ const CORE_ASSETS = [
   "./js/ui-today.js",
   "./js/ui-review.js",
   "./js/ui-pronunciation.js",
+  "./js/ui-expansion.js",
   "./js/ui-opic.js",
   "./js/ui-mistakes.js",
   "./js/ui-growth.js",
@@ -46,8 +49,20 @@ const CORE_ASSETS = [
 ];
 
 self.addEventListener("install", (event) => {
+  // fetch할 때 {cache: "reload"}를 써서 브라우저의 예전 HTTP 캐시를 건너뛰고
+  // 항상 최신 파일을 새로 받아온다 (안 그러면 배포 직후에도 옛날 파일이 캐시될 수 있음).
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        CORE_ASSETS.map((url) =>
+          fetch(url, { cache: "reload" })
+            .then((response) => {
+              if (response.ok) return cache.put(url, response);
+            })
+            .catch(() => {})
+        )
+      )
+    )
   );
   self.skipWaiting();
 });
